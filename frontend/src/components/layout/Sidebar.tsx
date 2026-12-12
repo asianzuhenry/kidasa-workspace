@@ -31,7 +31,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-white">
       <div className="flex h-16 items-center border-b border-muted-border px-5">
-        <Logo heightClass="h-6" />
+        <Logo heightClass="h-12" />
       </div>
       <nav aria-label="Admin" className="flex-1 overflow-y-auto px-3 py-5">
         <p className="eyebrow mb-3 px-3">Studio</p>

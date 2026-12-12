@@ -59,9 +59,9 @@ export function Navbar() {
 
   return (
     <header className={clsx('sticky top-0 z-40 bg-warm transition-shadow duration-200', scrolled ? 'border-b border-muted-border' : 'border-b border-transparent')}>
-      <div className="container flex h-16 items-center justify-between gap-6 md:h-20">
+      <div className="container flex h-[4.5rem] items-center justify-between gap-6 md:h-24">
         <Link to="/" aria-label="KIDASA WORKSPACE home" className="shrink-0">
-          <Logo />
+          <Logo heightClass="h-14 md:h-[4.5rem]" />
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">

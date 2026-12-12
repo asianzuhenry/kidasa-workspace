@@ -72,7 +72,7 @@ export function Footer() {
     <footer className="mt-24 border-t border-muted-border bg-ivory">
       <div className="container grid gap-12 py-16 md:grid-cols-12">
         <div className="md:col-span-5">
-          <Logo heightClass="h-8" />
+          <Logo heightClass="h-32" />
           <Tagline className="mt-4 text-xl" />
           <p className="mt-3 max-w-sm text-sm text-muted">Original artwork, limited prints and commissions, made in Uganda.</p>
         </div>

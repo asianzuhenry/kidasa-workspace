@@ -136,7 +136,7 @@ A typical setup: MongoDB Atlas, the API on a Node host (Render, Railway, Fly.io 
 
 ## Branding
 
-The official logo was not available when this was built. `frontend/public/brand/logo.svg` is a plain placeholder wordmark. **Replace that file with the official logo** (do not recolour it). Brand colours and fonts live in `frontend/tailwind.config.ts`.
+The official logo is installed unmodified at `frontend/public/brand/logo.png` and is used in the navbar, footer and admin sidebar. Because the supplied file has an opaque white background, it is blended into light backgrounds with CSS (`mix-blend-mode: multiply`) instead of being edited. The file is small (226 x 194 px), so for sharper results on large or high-density screens, replace it with a larger PNG or a transparent SVG of the same logo and update the path in `frontend/src/components/brand/Logo.tsx`. The favicon (`frontend/public/favicon.svg`) is still a placeholder. Brand colours and fonts live in `frontend/tailwind.config.ts`.
 
 ## Status and known gaps
 

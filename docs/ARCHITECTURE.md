@@ -221,7 +221,7 @@ frontend/src/
 ├── components/
 │   ├── ui/       Button, Input, Textarea, Select, Modal, ConfirmDialog, Toast, Skeleton, EmptyState, ErrorState, Badge, Pagination, Spinner
 │   ├── layout/   SiteLayout, Navbar, Footer, AdminLayout, Sidebar
-│   ├── brand/    Logo (replaceable, reads /brand/logo.svg), Tagline
+│   ├── brand/    Logo (official logo, reads /brand/logo.png), Tagline
 │   ├── art/      ArtworkCard, ArtworkGrid, ProtectedImage, UpvoteButton, WhatsAppButton
 │   └── shop/     ProductCard, CartDrawer, QuantityStepper
 ├── pages/        public/ (Home, Gallery, ArtworkDetail, Shop, ProductDetail, Cart, Checkout,
