@@ -29,7 +29,7 @@ export function createApp() {
     cors({
       origin(origin, cb) {
         // Disallowed origins simply get no CORS headers (browser blocks them); not a server error.
-        cb(null, !origin || env.corsOrigins.includes(origin));
+        cb(null, !origin || env.corsOrigins.includes(origin.replace(/\/+$/, '').toLowerCase()));
       },
       credentials: true,
     }),

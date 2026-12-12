@@ -41,7 +41,7 @@ const e = parsed.data;
 export const env = {
   ...e,
   isProd: e.NODE_ENV === 'production',
-  corsOrigins: (e.CORS_ORIGINS ?? e.CLIENT_URL).split(',').map((s) => s.trim()).filter(Boolean),
+  corsOrigins: (e.CORS_ORIGINS || e.CLIENT_URL).split(',').map((s) => s.trim().replace(/[\/]+$/, '').toLowerCase()).filter(Boolean),
   useR2: Boolean(e.R2_ACCOUNT_ID && e.R2_ACCESS_KEY_ID && e.R2_SECRET_ACCESS_KEY && e.R2_BUCKET && e.R2_PRIVATE_BUCKET && e.R2_BUCKET !== e.R2_PRIVATE_BUCKET && e.R2_PUBLIC_URL),
   useCloudinary: Boolean(e.CLOUDINARY_CLOUD_NAME && e.CLOUDINARY_API_KEY && e.CLOUDINARY_API_SECRET),
 };
