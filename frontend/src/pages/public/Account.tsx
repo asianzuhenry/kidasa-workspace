@@ -55,7 +55,7 @@ export default function Account() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">My account</p>
-            <h1 className="mt-3">Hello, {user?.name.split(' ')[0]}</h1>
+            <h1 className="mt-3">Hello, {user?.name?.split(' ')[0]}</h1>
             <p className="mt-2 text-sm text-muted">{user?.email}</p>
           </div>
           <div className="flex flex-wrap gap-3">

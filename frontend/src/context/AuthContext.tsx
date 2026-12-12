@@ -90,12 +90,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const me = await unwrap<User>(api.get('/auth/me'));
+    const { user: me } = await unwrap<{ user: User }>(api.get('/auth/me'));
     setUser(me);
   }, []);
 
   const updateProfile = useCallback(async (input: ProfileInput) => {
-    const me = await unwrap<User>(api.patch('/auth/me', input));
+    const { user: me } = await unwrap<{ user: User }>(api.patch('/auth/me', input));
     setUser(me);
     return me;
   }, []);
