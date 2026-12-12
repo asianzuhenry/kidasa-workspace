@@ -46,7 +46,7 @@ export default function Home() {
                 Explore Shop
               </Button>
             </div>
-            <Tagline className="mt-10" />
+            {headline.toLowerCase() !== (settings.brand?.tagline?.trim() || 'Your Story, Painted.').toLowerCase() && <Tagline className="mt-10" />}
           </Reveal>
 
           <Reveal delay={120} className="lg:col-span-6 xl:col-span-7">

@@ -281,7 +281,7 @@ export default function AdminArtworkForm() {
       <ConfirmDialog
         open={!!removeImage}
         onClose={() => setRemoveImage(null)}
-        onConfirm={() => removeImage && deleteImage.mutate(removeImage)}
+        onConfirm={() => { if (removeImage) deleteImage.mutate(removeImage); }}
         loading={deleteImage.isPending}
         tone="danger"
         title="Delete this image?"

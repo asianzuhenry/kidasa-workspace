@@ -235,7 +235,7 @@ export default function AdminProductForm() {
       <ConfirmDialog
         open={!!removeImg}
         onClose={() => setRemoveImg(null)}
-        onConfirm={() => removeImg && deleteImage.mutate(removeImg)}
+        onConfirm={() => { if (removeImg) deleteImage.mutate(removeImg); }}
         loading={deleteImage.isPending}
         tone="danger"
         title="Delete this image?"

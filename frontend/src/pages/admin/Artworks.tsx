@@ -165,7 +165,7 @@ export default function AdminArtworks() {
       <ConfirmDialog
         open={!!toDelete}
         onClose={() => setToDelete(null)}
-        onConfirm={() => toDelete && run(toDelete, 'delete')}
+        onConfirm={() => { if (toDelete) run(toDelete, 'delete'); }}
         loading={act.isPending}
         tone="danger"
         title="Delete artwork permanently?"

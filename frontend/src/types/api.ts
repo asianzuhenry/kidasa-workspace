@@ -183,7 +183,7 @@ export interface OrderPayment {
 export interface OrderStatusHistoryEntry {
   status: OrderStatus;
   note?: string;
-  changedBy?: string | User;
+  by?: string | User;
   at: string;
 }
 
@@ -229,15 +229,17 @@ export interface WebsiteSettings {
 }
 
 export interface AnalyticsOverview {
-  artworks: number;
-  published: number;
-  drafts: number;
-  upvotes: number;
-  users: number;
-  products: number;
+  totalArtworks: number;
+  publishedArtworks: number;
+  draftArtworks: number;
+  totalUpvotes: number;
+  registeredUsers: number;
+  totalProducts: number;
   pendingOrders: number;
   completedOrders: number;
+  totalOrders: number;
   revenue: number;
+  currency?: string;
 }
 
 export interface ActivityLog {

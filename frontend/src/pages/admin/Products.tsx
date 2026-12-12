@@ -177,7 +177,7 @@ export default function AdminProducts() {
       <ConfirmDialog
         open={!!del}
         onClose={() => setDel(null)}
-        onConfirm={() => del && remove.mutate(del)}
+        onConfirm={() => { if (del) remove.mutate(del); }}
         loading={remove.isPending}
         tone="danger"
         title="Delete product?"

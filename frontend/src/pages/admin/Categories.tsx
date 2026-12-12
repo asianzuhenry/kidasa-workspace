@@ -139,7 +139,7 @@ function CategoryManager({ kind }: { kind: Kind }) {
       <ConfirmDialog
         open={!!deleting}
         onClose={() => setDeleting(null)}
-        onConfirm={() => deleting && del.mutate(deleting)}
+        onConfirm={() => { if (deleting) del.mutate(deleting); }}
         loading={del.isPending}
         tone="danger"
         title="Delete category?"
