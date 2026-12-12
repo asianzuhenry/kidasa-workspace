@@ -8,7 +8,7 @@ async function main() {
   const app = createApp();
   const server = app.listen(env.PORT, () => {
     logger.info(`KIDASA API listening on :${env.PORT} (${env.NODE_ENV})`);
-    logger.info(env.useCloudinary ? 'Image storage: Cloudinary' : 'Image storage: local driver (backend/uploads)');
+    logger.info(`Image storage: ${env.useR2 ? 'Cloudflare R2' : env.useCloudinary ? 'Cloudinary' : 'local driver (backend/uploads)'}`);
   });
 
   const shutdown = async (signal: string) => {

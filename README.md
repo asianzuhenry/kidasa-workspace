@@ -21,7 +21,7 @@
 
 - Node.js 18 or newer
 - MongoDB 6+ (local, Docker or MongoDB Atlas)
-- Optional: a Cloudinary account (recommended for production)
+- Optional: a Cloudflare R2 (or Cloudinary) account for production image storage
 
 ## Quick start (local)
 
@@ -72,7 +72,8 @@ Sample artwork is procedurally generated, titled "Sample — ..." and tagged `sa
 | `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL_DAYS` | Defaults: `15m` and `7` |
 | `BCRYPT_COST` | Password hashing cost (default 12) |
 | `SUPER_ADMIN_NAME/EMAIL/PASSWORD` | Used only by the seed and `create-super-admin` scripts (password 10+ characters) |
-| `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | Leave empty to use the local driver (development only) |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` (public), `R2_PRIVATE_BUCKET`, `R2_PUBLIC_URL` | Cloudflare R2 storage (preferred). Needs two buckets: a public one for watermarked previews and a private one for originals |
+| `CLOUDINARY_CLOUD_NAME/API_KEY/API_SECRET` | Alternative to R2. Leave all storage vars empty to use the local driver (development only) |
 | `WATERMARK_TEXT` | Default watermark (editable later by the super admin) |
 | `PUBLIC_API_URL` | Public URL of the API (used to build local-driver image URLs) |
 | `WHATSAPP_NUMBER` | Fallback WhatsApp number (digits with country code). The dashboard setting takes priority |
@@ -95,7 +96,7 @@ Sample artwork is procedurally generated, titled "Sample — ..." and tagged `sa
 
 ## Image protection (what it does and does not do)
 
-Originals are stored privately (Cloudinary `type: private`, or `backend/uploads/private/`) and are never returned by any API or served over HTTP. Visitors only receive a watermarked, reduced-size (max 1600px) WebP preview with all EXIF/GPS metadata stripped. There are no download buttons, images are not draggable and right-click is disabled on them. The private storage layout leaves room for a future signed-URL delivery module for verified buyers (`getPrivateOriginalUrl` in `backend/src/services/images.ts`, intentionally not routed in v1).
+Originals are stored privately (a separate private R2 bucket, Cloudinary `type: private`, or `backend/uploads/private/`) and are never returned by any API or served over HTTP. Visitors only receive a watermarked, reduced-size (max 1600px) WebP preview with all EXIF/GPS metadata stripped. There are no download buttons, images are not draggable and right-click is disabled on them. The private storage layout leaves room for a future signed-URL delivery module for verified buyers (`getPrivateOriginalUrl` in `backend/src/services/images.ts`, intentionally not routed in v1).
 
 **No browser-based system can fully prevent screenshots or image capture.** These measures deter casual copying; the watermark and reduced resolution limit the value of anything that is captured.
 
@@ -105,11 +106,11 @@ Checkout creates an order with `payment.status = unpaid`. The artist agrees paym
 
 ## Deployment
 
-A typical setup: MongoDB Atlas, the API on a Node host (Render, Railway, Fly.io or a VPS), the frontend on a static host (Vercel, Netlify, Cloudflare Pages), and Cloudinary for images.
+A typical setup: MongoDB Atlas, the API on a Node host (Render, Railway, Fly.io or a VPS), the frontend on a static host (Vercel, Netlify, Cloudflare Pages), and Cloudflare R2 (or Cloudinary) for images.
 
 **Backend**
 
-1. Set `NODE_ENV=production`, `MONGODB_URI`, both JWT secrets, `CLIENT_URL`, `CORS_ORIGINS` (your frontend origin), `PUBLIC_API_URL` and the three `CLOUDINARY_*` values. Do not use the local image driver in production: most hosts have ephemeral disks.
+1. Set `NODE_ENV=production`, `MONGODB_URI`, both JWT secrets, `CLIENT_URL`, `CORS_ORIGINS` (your frontend origin), `PUBLIC_API_URL` and the six `R2_*` values (or the three `CLOUDINARY_*` values). Do not use the local image driver in production: most hosts have ephemeral disks.
 2. Build and start: `npm ci && npm run build && npm start`.
 3. Create the owner once: set `SUPER_ADMIN_*` and run `npm run seed -- --no-sample` (or `npm run create-super-admin`). Then remove the password from the environment.
 4. Put the API behind HTTPS. `trust proxy` is already enabled for one proxy hop.

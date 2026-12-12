@@ -3,6 +3,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import sharp from 'sharp';
 import { v2 as cloudinary } from 'cloudinary';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from '../config/env';
 import { ApiError } from '../utils/ApiError';
 
@@ -10,7 +12,7 @@ import { ApiError } from '../utils/ApiError';
  * Image pipeline
  * --------------
  * 1. The uploaded original is validated by decoding it with sharp (not by trusting the MIME type).
- * 2. The ORIGINAL is stored privately (Cloudinary `type: private` / local `uploads/private`)
+ * 2. The ORIGINAL is stored privately (R2 `private/` prefix, Cloudinary `type: private` or local `uploads/private`)
  *    and is never returned by any API or served over HTTP.
  * 3. A watermarked, metadata-stripped PREVIEW (max 1600px) and THUMB (max 520px) are generated
  *    and stored publicly. Only these URLs are ever exposed.
@@ -42,6 +44,27 @@ if (env.useCloudinary) {
     api_secret: env.CLOUDINARY_API_SECRET,
     secure: true,
   });
+}
+
+const r2 = env.useR2
+  ? new S3Client({
+      region: 'auto',
+      endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      credentials: { accessKeyId: env.R2_ACCESS_KEY_ID!, secretAccessKey: env.R2_SECRET_ACCESS_KEY! },
+    })
+  : null;
+
+function r2Put(key: string, body: Buffer, contentType: string, publicAsset: boolean) {
+  const bucket = publicAsset ? env.R2_BUCKET! : env.R2_PRIVATE_BUCKET!;
+  return r2!.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      Body: body,
+      ContentType: contentType,
+      CacheControl: publicAsset ? 'public, max-age=31536000, immutable' : 'private, no-store',
+    }),
+  );
 }
 
 export const localPublicDir = LOCAL_PUBLIC;
@@ -127,6 +150,26 @@ export async function storeImage(
 
   const originalPublicId = `kidasa/${folder}/originals/${id}`;
 
+  if (env.useR2) {
+    // Previews/thumbs go to the PUBLIC bucket; originals go to a separate PRIVATE bucket (no public access).
+    const ext = meta.format === 'jpeg' ? 'jpg' : meta.format;
+    const origKey = `${folder}/${id}.${ext}`;
+    await Promise.all([
+      r2Put(`${folder}/${id}.webp`, preview.data, 'image/webp', true),
+      r2Put(`${folder}/${id}-thumb.webp`, thumb.data, 'image/webp', true),
+      r2Put(origKey, buffer, `image/${meta.format}`, false),
+    ]);
+    const base = env.R2_PUBLIC_URL!.replace(/\/$/, '');
+    return {
+      publicId: id,
+      previewUrl: `${base}/${folder}/${id}.webp`,
+      thumbUrl: `${base}/${folder}/${id}-thumb.webp`,
+      width: preview.width,
+      height: preview.height,
+      originalPublicId: origKey,
+    };
+  }
+
   if (env.useCloudinary) {
     const [prev, th] = await Promise.all([
       uploadToCloudinary(preview.data, { public_id: `kidasa/${folder}/previews/${id}`, resource_type: 'image', type: 'upload', overwrite: false }),
@@ -159,6 +202,15 @@ export async function storeImage(
 
 export async function deleteImage(publicId: string, folder: 'artworks' | 'products' | 'site', originalPublicId?: string) {
   try {
+    if (env.useR2) {
+      const del = (Bucket: string, Key: string) => r2!.send(new DeleteObjectCommand({ Bucket, Key }));
+      await Promise.allSettled([
+        del(env.R2_BUCKET!, `${folder}/${publicId}.webp`),
+        del(env.R2_BUCKET!, `${folder}/${publicId}-thumb.webp`),
+        ...(originalPublicId ? [del(env.R2_PRIVATE_BUCKET!, originalPublicId)] : []),
+      ]);
+      return;
+    }
     if (env.useCloudinary) {
       await Promise.all([
         cloudinary.uploader.destroy(`kidasa/${folder}/previews/${publicId}`),
@@ -178,8 +230,11 @@ export async function deleteImage(publicId: string, folder: 'artworks' | 'produc
 }
 
 /** Reserved for the future verified-purchaser digital delivery module. Not routed in v1. */
-export function getPrivateOriginalUrl(originalPublicId: string): string {
-  if (!env.useCloudinary) throw new ApiError(501, 'Private delivery requires Cloudinary', 'NOT_IMPLEMENTED');
+export async function getPrivateOriginalUrl(originalPublicId: string): Promise<string> {
+  if (env.useR2) {
+    return getSignedUrl(r2!, new GetObjectCommand({ Bucket: env.R2_PRIVATE_BUCKET!, Key: originalPublicId }), { expiresIn: 300 });
+  }
+  if (!env.useCloudinary) throw new ApiError(501, 'Private delivery requires Cloudflare R2 or Cloudinary', 'NOT_IMPLEMENTED');
   return cloudinary.url(originalPublicId, {
     type: 'private',
     sign_url: true,
