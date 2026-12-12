@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-warm font-sans text-charcoal antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { @apply font-display font-normal tracking-tight text-navy; }
+  h1 { @apply text-4xl leading-[1.1] md:text-6xl; }
+  h2 { @apply text-3xl leading-tight md:text-4xl; }
+  h3 { @apply text-xl md:text-2xl; }
+  a { @apply transition-colors duration-200; }
+  :focus-visible {
+    outline: 2px solid #0F1B3D;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px #C6E02B;
+  }
+  .on-dark :focus-visible, [data-dark] :focus-visible {
+    outline-color: #C6E02B;
+    box-shadow: none;
+  }
+  ::selection { background: #C6E02B; color: #0F1B3D; }
+  img { @apply max-w-full; }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-[0.7rem] font-medium uppercase tracking-eyebrow text-muted;
+  }
+  .protected-img {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+  .section { @apply py-16 md:py-24; }
+  .hairline { @apply border-t border-muted-border; }
+  .link-underline {
+    @apply underline decoration-muted-border underline-offset-4 hover:decoration-navy;
+  }
+}
+
+@layer utilities {
+  .masonry { column-gap: 1.25rem; }
+  .masonry > * { break-inside: avoid; margin-bottom: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

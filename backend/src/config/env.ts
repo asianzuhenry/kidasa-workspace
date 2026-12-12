@@ -1,0 +1,40 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().default(5000),
+  CLIENT_URL: z.string().default('http://localhost:5173'),
+  CORS_ORIGINS: z.string().optional(),
+  MONGODB_URI: z.string().min(1),
+  JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
+  JWT_REFRESH_SECRET: z.string().min(32, 'JWT_REFRESH_SECRET must be at least 32 characters'),
+  ACCESS_TOKEN_TTL: z.string().default('15m'),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(7),
+  BCRYPT_COST: z.coerce.number().min(10).max(15).default(12),
+  SUPER_ADMIN_NAME: z.string().default('Platform Owner'),
+  SUPER_ADMIN_EMAIL: z.string().optional(),
+  SUPER_ADMIN_PASSWORD: z.string().optional(),
+  CLOUDINARY_CLOUD_NAME: z.string().optional(),
+  CLOUDINARY_API_KEY: z.string().optional(),
+  CLOUDINARY_API_SECRET: z.string().optional(),
+  WATERMARK_TEXT: z.string().default('KIDASA WORKSPACE'),
+  PUBLIC_API_URL: z.string().default('http://localhost:5000'),
+  WHATSAPP_NUMBER: z.string().default(''),
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  // eslint-disable-next-line no-console
+  console.error('Invalid environment configuration:', parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+const e = parsed.data;
+
+export const env = {
+  ...e,
+  isProd: e.NODE_ENV === 'production',
+  corsOrigins: (e.CORS_ORIGINS ?? e.CLIENT_URL).split(',').map((s) => s.trim()).filter(Boolean),
+  useCloudinary: Boolean(e.CLOUDINARY_CLOUD_NAME && e.CLOUDINARY_API_KEY && e.CLOUDINARY_API_SECRET),
+};
