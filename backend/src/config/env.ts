@@ -24,6 +24,7 @@ const schema = z.object({
   R2_BUCKET: z.string().optional(),
   R2_PRIVATE_BUCKET: z.string().optional(),
   R2_PUBLIC_URL: z.string().optional(),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
   WATERMARK_TEXT: z.string().default('KIDASA WORKSPACE'),
   PUBLIC_API_URL: z.string().default('http://localhost:5000'),
   WHATSAPP_NUMBER: z.string().default(''),

@@ -16,7 +16,7 @@ export function createApp() {
   const app = express();
 
   // Needed so rate limiting and audit logs see the real client IP behind a proxy.
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.disable('x-powered-by');
 
   app.use(
