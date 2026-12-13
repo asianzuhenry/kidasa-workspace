@@ -27,17 +27,17 @@ function SalesChart({ data }: { data: SalesDay[] }) {
   return (
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Paid sales over the last 30 days: ${formatCurrency(total)} from ${orders} orders`} className="h-auto w-full">
-        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} stroke="#E4E0D4" />
+        <line x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} className="stroke-muted-border" />
         {data.map((d, i) => {
           const h = ((H - pad.t - pad.b) * d.revenue) / max;
           const x = pad.l + i * bw + bw * 0.15;
           return (
             <g key={d.date}>
-              <rect x={x} y={H - pad.b - h} width={bw * 0.7} height={Math.max(h, d.revenue > 0 ? 2 : 0)} fill="#0F1B3D">
+              <rect x={x} y={H - pad.b - h} width={bw * 0.7} height={Math.max(h, d.revenue > 0 ? 2 : 0)} className="fill-navy">
                 <title>{`${d.date}: ${formatCurrency(d.revenue)} (${d.orders} order${d.orders === 1 ? '' : 's'})`}</title>
               </rect>
               {i % 5 === 0 && (
-                <text x={x + bw * 0.35} y={H - 8} textAnchor="middle" fontSize="10" fill="#7A7D85">{d.date.slice(5)}</text>
+                <text x={x + bw * 0.35} y={H - 8} textAnchor="middle" fontSize="10" className="fill-muted">{d.date.slice(5)}</text>
               )}
             </g>
           );

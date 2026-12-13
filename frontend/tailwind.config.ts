@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 import forms from '@tailwindcss/forms';
 
 const config: Config = {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     container: {
@@ -19,14 +20,18 @@ const config: Config = {
     },
     extend: {
       colors: {
-        lime: { DEFAULT: '#C6E02B', hover: '#B3CC1F', tint: '#F1F8C9' },
-        navy: { DEFAULT: '#0F1B3D', 900: '#0A1230', 700: '#1B2B5E' },
-        warm: '#FFFDF8',
-        ivory: '#F6F2E8',
-        charcoal: '#25262B',
-        muted: { DEFAULT: '#7A7D85', border: '#E4E0D4' },
+        // Theme-aware tokens (values live in src/styles/index.css as CSS variables)
+        lime: { DEFAULT: '#C6E02B', hover: '#B3CC1F', tint: 'rgb(var(--c-lime-tint) / <alpha-value>)' },
+        navy: { DEFAULT: 'rgb(var(--c-navy) / <alpha-value>)', 900: '#0A1230', 700: 'rgb(var(--c-navy-700) / <alpha-value>)' },
+        warm: 'rgb(var(--c-warm) / <alpha-value>)',
+        ivory: 'rgb(var(--c-ivory) / <alpha-value>)',
+        charcoal: 'rgb(var(--c-charcoal) / <alpha-value>)',
+        white: 'rgb(var(--c-white) / <alpha-value>)',
+        muted: { DEFAULT: 'rgb(var(--c-muted) / <alpha-value>)', border: 'rgb(var(--c-border) / <alpha-value>)' },
+        // Fixed dark navy for text placed on lime (never flips with the theme)
+        ink: '#0F1B3D',
       },
-      borderColor: { DEFAULT: '#E4E0D4' },
+      borderColor: { DEFAULT: 'rgb(var(--c-border) / <alpha-value>)' },
       fontFamily: {
         display: ['Fraunces', 'Georgia', 'Cambria', 'serif'],
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

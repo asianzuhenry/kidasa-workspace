@@ -30,7 +30,7 @@ export function Logo({ className, heightClass = 'h-14' }: LogoProps) {
   const { imgW, x, y, w, h, imgH } = LOGO_BOX;
   return (
     <span
-      className={clsx('relative block overflow-hidden', heightClass, className)}
+      className={clsx('relative block overflow-hidden dark:bg-[#ffffff] dark:ring-4 dark:ring-[#ffffff]', heightClass, className)}
       style={{ aspectRatio: `${w} / ${h}` }}
     >
       <img
@@ -38,7 +38,7 @@ export function Logo({ className, heightClass = 'h-14' }: LogoProps) {
         alt="KIDASA WORKSPACE"
         draggable={false}
         onError={() => setFailed(true)}
-        className="absolute max-w-none mix-blend-multiply"
+        className="absolute max-w-none mix-blend-multiply dark:mix-blend-normal"
         style={{
           width: `${(imgW / w) * 100}%`,
           height: `${(imgH / h) * 100}%`,

@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ExternalLink, LogOut, Menu, X } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { PageFallback } from './SiteLayout';
@@ -45,6 +46,7 @@ export function AdminLayout() {
             {open ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
           <div className="ml-auto flex items-center gap-3 text-sm sm:gap-5">
+            <ThemeToggle className="-mr-1 p-2" />
             <Link to="/" className="inline-flex items-center gap-1.5 text-navy hover:underline">
               View site <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>

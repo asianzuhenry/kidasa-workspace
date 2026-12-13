@@ -3,6 +3,40 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --c-warm: 255 253 248;
+    --c-ivory: 246 242 232;
+    --c-white: 255 255 255;
+    --c-charcoal: 37 38 43;
+    --c-muted: 122 125 133;
+    --c-border: 228 224 212;
+    --c-navy: 15 27 61;
+    --c-navy-700: 27 43 94;
+    --c-lime-tint: 241 248 201;
+    color-scheme: light;
+  }
+  :root.dark {
+    --c-warm: 15 18 25;
+    --c-ivory: 24 28 38;
+    --c-white: 21 25 34;
+    --c-charcoal: 214 211 202;
+    --c-muted: 154 157 166;
+    --c-border: 46 52 68;
+    --c-navy: 236 232 220;
+    --c-navy-700: 200 205 220;
+    --c-lime-tint: 42 49 16;
+    color-scheme: dark;
+  }
+  /* Sections that are always dark navy with light text keep the light-theme tokens in dark mode too. */
+  :root.dark [data-dark] {
+    --c-warm: 255 253 248;
+    --c-ivory: 246 242 232;
+    --c-charcoal: 37 38 43;
+    --c-muted: 122 125 133;
+    --c-border: 228 224 212;
+    --c-navy: 15 27 61;
+    --c-navy-700: 27 43 94;
+  }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-warm font-sans text-charcoal antialiased;
@@ -14,7 +48,7 @@
   h3 { @apply text-xl md:text-2xl; }
   a { @apply transition-colors duration-200; }
   :focus-visible {
-    outline: 2px solid #0F1B3D;
+    outline: 2px solid rgb(var(--c-navy));
     outline-offset: 2px;
     box-shadow: 0 0 0 4px #C6E02B;
   }
@@ -23,6 +57,7 @@
     box-shadow: none;
   }
   ::selection { background: #C6E02B; color: #0F1B3D; }
+  body { transition: background-color 150ms ease, color 150ms ease; }
   img { @apply max-w-full; }
 }
 

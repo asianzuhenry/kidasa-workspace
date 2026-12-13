@@ -46,7 +46,7 @@ export default function About() {
       )}
 
       {a.philosophy && (
-        <section className="bg-navy text-warm">
+        <section className="bg-navy text-warm" data-dark>
           <div className="container grid gap-8 py-14 md:grid-cols-[1fr_2fr] md:py-20">
             <Reveal><p className="eyebrow text-lime">Philosophy</p><h2 className="mt-2 text-warm">Creative philosophy</h2></Reveal>
             <Reveal delay={0.05}><div className="space-y-4 text-lg leading-relaxed text-warm/90">{a.philosophy.split(/\n{2,}/).map((p, i) => <p key={i} className="whitespace-pre-line">{p}</p>)}</div></Reveal>

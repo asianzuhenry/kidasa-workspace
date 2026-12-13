@@ -5,6 +5,7 @@ import clsx from 'clsx';
 import { Logo } from '@/components/brand/Logo';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -119,10 +120,12 @@ export function Navbar() {
             )}
           </div>
 
+          <ThemeToggle />
+
           <button type="button" onClick={open} aria-label={`Open cart, ${count} item${count === 1 ? '' : 's'}`} className="relative p-2.5 text-navy hover:bg-ivory">
             <ShoppingBag className="h-5 w-5" aria-hidden="true" />
             {count > 0 && (
-              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-lime px-1 text-[0.65rem] font-semibold text-navy" aria-hidden="true">
+              <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center bg-lime px-1 text-[0.65rem] font-semibold text-ink" aria-hidden="true">
                 {count > 99 ? '99+' : count}
               </span>
             )}
