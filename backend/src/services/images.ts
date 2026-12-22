@@ -242,3 +242,22 @@ export async function getPrivateOriginalUrl(originalPublicId: string): Promise<s
     expires_at: Math.floor(Date.now() / 1000) + 300,
   });
 }
+
+/**
+ * Startup self-test for R2: writes and deletes a tiny object in each bucket and logs a clear result.
+ * Never logs secrets (only the first 6 characters of the access key ID, to show which key is in use).
+ */
+export async function checkR2(log: { info: (m: string) => void; error: (m: string) => void }): Promise<void> {
+  if (!env.useR2 || !r2) return;
+  log.info(`R2: using access key ${env.R2_ACCESS_KEY_ID!.slice(0, 6)}… on account ${env.R2_ACCOUNT_ID!.slice(0, 6)}…`);
+  for (const [label, bucket] of [['public', env.R2_BUCKET!], ['private', env.R2_PRIVATE_BUCKET!]] as const) {
+    try {
+      await r2.send(new PutObjectCommand({ Bucket: bucket, Key: '_healthcheck.txt', Body: Buffer.from('ok'), ContentType: 'text/plain' }));
+      await r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: '_healthcheck.txt' }));
+      log.info(`R2 ${label} bucket "${bucket}": write OK`);
+    } catch (err) {
+      const e = err as { name?: string; message?: string };
+      log.error(`R2 ${label} bucket "${bucket}": FAILED (${e.name}: ${e.message})`);
+    }
+  }
+}

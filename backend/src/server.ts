@@ -2,6 +2,7 @@ import { env } from './config/env';
 import { connectDb, disconnectDb } from './config/db';
 import { logger } from './config/logger';
 import { createApp } from './app';
+import { checkR2 } from './services/images';
 import { ensureSuperAdmin } from './scripts/createSuperAdmin';
 
 async function main() {
@@ -19,6 +20,7 @@ async function main() {
   const server = app.listen(env.PORT, () => {
     logger.info(`KIDASA API listening on :${env.PORT} (${env.NODE_ENV})`);
     logger.info(`Image storage: ${env.useR2 ? 'Cloudflare R2' : env.useCloudinary ? 'Cloudinary' : 'local driver (backend/uploads)'}`);
+    void checkR2(logger);
   });
 
   const shutdown = async (signal: string) => {
