@@ -12,6 +12,7 @@ const ProductDetail = lazy(() => import('@/pages/public/ProductDetail'));
 const Cart = lazy(() => import('@/pages/public/Cart'));
 const Checkout = lazy(() => import('@/pages/public/Checkout'));
 const OrderConfirmation = lazy(() => import('@/pages/public/OrderConfirmation'));
+const ArtTherapy = lazy(() => import('@/pages/public/ArtTherapy'));
 const About = lazy(() => import('@/pages/public/About'));
 const Contact = lazy(() => import('@/pages/public/Contact'));
 const Login = lazy(() => import('@/pages/public/Login'));
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
       },
+      { path: 'art-therapy', element: <ArtTherapy /> },
       { path: 'about', element: <About /> },
       { path: 'contact', element: <Contact /> },
       { path: 'login', element: <Login /> },

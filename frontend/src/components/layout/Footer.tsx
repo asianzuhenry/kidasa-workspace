@@ -8,6 +8,7 @@ import { usePublicSettings } from '@/hooks/usePublicSettings';
 const nav = [
   { to: '/gallery', label: 'Gallery' },
   { to: '/shop', label: 'Shop' },
+  { to: '/art-therapy', label: 'Art Therapy' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ];
