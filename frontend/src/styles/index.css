@@ -36,6 +36,8 @@
     --c-border: 228 224 212;
     --c-navy: 15 27 61;
     --c-navy-700: 27 43 94;
+    --c-white: 255 255 255;
+    --c-lime-tint: 241 248 201;
   }
   html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
   body {
