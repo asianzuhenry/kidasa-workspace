@@ -57,6 +57,13 @@
     box-shadow: none;
   }
   ::selection { background: #C6E02B; color: #0F1B3D; }
+  /* Keep form fields readable if the browser autofills or tries to force its own colours. */
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: rgb(var(--c-charcoal));
+    box-shadow: 0 0 0 1000px rgb(var(--c-white)) inset;
+  }
   body { transition: background-color 150ms ease, color 150ms ease; }
   img { @apply max-w-full; }
 }
