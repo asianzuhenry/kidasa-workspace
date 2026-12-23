@@ -46,10 +46,14 @@ if (env.useCloudinary) {
   });
 }
 
+function r2Endpoint(jurisdiction?: string): string {
+  return `https://${env.R2_ACCOUNT_ID}${jurisdiction ? `.${jurisdiction}` : ''}.r2.cloudflarestorage.com`;
+}
+
 const r2 = env.useR2
   ? new S3Client({
       region: 'auto',
-      endpoint: `https://${env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      endpoint: r2Endpoint(env.R2_JURISDICTION),
       credentials: { accessKeyId: env.R2_ACCESS_KEY_ID!, secretAccessKey: env.R2_SECRET_ACCESS_KEY! },
     })
   : null;
@@ -249,15 +253,33 @@ export async function getPrivateOriginalUrl(originalPublicId: string): Promise<s
  */
 export async function checkR2(log: { info: (m: string) => void; error: (m: string) => void }): Promise<void> {
   if (!env.useR2 || !r2) return;
-  log.info(`R2: using access key ${env.R2_ACCESS_KEY_ID!.slice(0, 6)}… on account ${env.R2_ACCOUNT_ID!.slice(0, 6)}…`);
+  log.info(`R2: using access key ${env.R2_ACCESS_KEY_ID!.slice(0, 6)}… on account ${env.R2_ACCOUNT_ID!.slice(0, 6)}… (jurisdiction: ${env.R2_JURISDICTION || 'default'})`);
+  const probe = async (client: S3Client, bucket: string) => {
+    await client.send(new PutObjectCommand({ Bucket: bucket, Key: '_healthcheck.txt', Body: Buffer.from('ok'), ContentType: 'text/plain' }));
+    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: '_healthcheck.txt' }));
+  };
   for (const [label, bucket] of [['public', env.R2_BUCKET!], ['private', env.R2_PRIVATE_BUCKET!]] as const) {
     try {
-      await r2.send(new PutObjectCommand({ Bucket: bucket, Key: '_healthcheck.txt', Body: Buffer.from('ok'), ContentType: 'text/plain' }));
-      await r2.send(new DeleteObjectCommand({ Bucket: bucket, Key: '_healthcheck.txt' }));
+      await probe(r2, bucket);
       log.info(`R2 ${label} bucket "${bucket}": write OK`);
     } catch (err) {
-      const e = err as { name?: string; message?: string };
-      log.error(`R2 ${label} bucket "${bucket}": FAILED (${e.name}: ${e.message})`);
+      const e = err as { name?: string; message?: string; $metadata?: { httpStatusCode?: number; requestId?: string } };
+      log.error(`R2 ${label} bucket "${bucket}": FAILED (${e.name}: ${e.message}; http ${e.$metadata?.httpStatusCode ?? '?'}; request ${e.$metadata?.requestId ?? '?'})`);
+      // Hint: try the other jurisdiction endpoints with the same credentials.
+      for (const j of ['', 'eu', 'fedramp'].filter((x) => x !== (env.R2_JURISDICTION ?? ''))) {
+        try {
+          const alt = new S3Client({
+            region: 'auto',
+            endpoint: r2Endpoint(j),
+            credentials: { accessKeyId: env.R2_ACCESS_KEY_ID!, secretAccessKey: env.R2_SECRET_ACCESS_KEY! },
+          });
+          await probe(alt, bucket);
+          log.error(`R2 HINT: bucket "${bucket}" works via the ${j || 'default'} endpoint. Set R2_JURISDICTION=${j || '(empty)'} on the server.`);
+          break;
+        } catch {
+          /* not this endpoint */
+        }
+      }
     }
   }
 }
